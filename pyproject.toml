@@ -1,2 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
 [project]
 name = "SCTransform-python"
+version = "0.1.0.dev0"
+description = "Python port of the SCTransform v2 normalisation for single-cell RNA-seq counts"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=2.0", "scipy>=1.13"]
+
+[project.optional-dependencies]
+dev = ["h5py", "pandas", "pytest", "ruff"]
+
+# What goes into the package that people install: the code, not the test data.
+[tool.hatch.build.targets.wheel]
+packages = ["src/sctransform"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/sctransform", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"             # always say which tests were skipped, and why
+filterwarnings = ["error"]  # a warning makes the test fail
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY"]

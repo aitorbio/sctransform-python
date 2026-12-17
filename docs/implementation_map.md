@@ -208,7 +208,45 @@ The code is the reference in every case.
 
 ## 8. Defects in the reference
 
-**A single flagged gene can be missed.** In `get_model_pars` (`sctransform/R/vst.R:663`), the rows to change are selected without `drop = FALSE`. When exactly one gene qualifies, R returns a vector with no row names, and its θ is **not** set to infinity. Confirmed on synthetic data *(probe)* and in the default run on the E18 matrix, where the effect is small. See [Q8](open_questions.md#q8-single-gene-defect).
+### 8.1 A single flagged gene is missed
+
+**What should happen.** θ measures how noisy a gene is: the larger, the less noisy. After glmGamPoi estimates θ, sctransform compares it with a rough estimate, mean² / (variance − mean). If glmGamPoi's value is more than 1,000 times larger, the gene shows practically no extra noise, so θ should be set to infinity. Genes with infinite θ are then left out of the smooth curve that gives every gene its final parameters.
+
+**What goes wrong.** The genes are found with this line (`sctransform/R/vst.R:663`):
+
+```r
+diff_theta_index <- rownames(model_pars[model_pars[genes_step1, "diff_theta"] < 1e-3, ])
+model_pars[diff_theta_index, 1] <- Inf
+```
+
+When R takes **one** row from a table, it turns the result into a plain list of numbers and drops the row name. `rownames()` then returns nothing, and the second line changes nothing, without any error:
+
+| Genes that meet the rule | What the code does |
+|---|---|
+| 0 | Nothing, correctly |
+| **1** | **Nothing, wrongly: θ stays finite** |
+| 2 or more | Sets them all to infinity, correctly |
+
+**The solution** is to tell R to keep the table as a table:
+
+```r
+diff_theta_index <- rownames(model_pars[model_pars[genes_step1, "diff_theta"] < 1e-3, , drop = FALSE])
+```
+
+**Effect on the E18 mouse data, default run.** One gene meets the rule: Zfp931 (ENSMUSG00000078861), with θ = 111,043. It stays in the smooth curve as a point with "no noise", which pulls the curve slightly for genes of similar expression. Compared with a run where the line above was corrected in memory:
+
+| Result | With the bug, compared with the corrected run |
+|---|---|
+| θ of Zfp931, after smoothing | 0.1636 instead of 0.1627 |
+| Final θ, 17,794 genes with finite θ | 3,477 genes change by more than 0.1%, none by more than 0.5%. Those 3,477 have geometric means of 0.015 to 0.064 |
+| Final intercept | changes by at most 0.0014 |
+| Corrected counts | 551 of 14,814,107 non-zero values change, each by 1, in 421 genes |
+| Variable genes | same 3,000; 1,574 change position, by at most 14 places; the first 173 are unchanged |
+| `scale.data` | changes by at most 0.033 |
+
+This was measured on one dataset. How often exactly one gene meets the rule in other datasets is unknown. The other three reference runs had 24, 27 and 118 such genes, so the bug did not act there.
+
+**In the Python port** the bug is reproduced on purpose, in one marked place, so that results can match the reference ([Q8](open_questions.md#q8-single-gene-defect)). It belongs to step 8 of the [roadmap](porting_roadmap.md) and is not written yet.
 
 The same pattern occurs in `reg_model_pars`, but there the result is used only in a message.
 

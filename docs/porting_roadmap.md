@@ -1,6 +1,6 @@
 # Porting roadmap: SCTransform v2
 
-Order of work for the Python port, with a contract and acceptance criteria per step. **Nothing here is implemented or approved.** Module names, tolerances and signatures are proposals.
+Order of work for the Python port, with a contract and acceptance criteria per step. Step 1 is implemented; the rest is a proposal, including module names, tolerances and signatures. Results are in the [validation record](validation_record.md).
 
 Formulas are in [methodology.md](methodology.md), source locations in the [implementation map](implementation_map.md), and decisions marked Q1, Q2 and so on in [open_questions.md](open_questions.md).
 
@@ -17,7 +17,7 @@ Formulas are in [methodology.md](methodology.md), source locations in the [imple
 |---|---|---|
 | An R environment with Seurat, sctransform **and** glmGamPoi | The recommended estimator needs all three | **Done** 2026-12-17 (Q1) |
 | Reference data and a script that exports intermediate values | Every comparison needs them | **Done** 2026-12-17 (Q2): [guide](../r_reference/r/README.md) |
-| A Python environment and `pyproject.toml` | Development and installation | Environment **done**, GPL-3 chosen (Q10); `pyproject.toml` still empty |
+| A Python environment and `pyproject.toml` | Development and installation | **Done** 2026-12-17 (Q10) |
 
 Steps 1 to 6 can be written and unit-tested with hand-computed values before the reference outputs exist. They cannot be called R-validated until compared.
 
@@ -27,7 +27,7 @@ Steps 1 to 6 can be written and unit-tested with hand-computed values before the
 
 | Step | Content | Depends on | Priority |
 |---|---|---|---|
-| 1 | Summary statistics, cell depth | none | High |
+| 1 | Summary statistics, cell depth | none | **Done** 2026-12-17 |
 | 2 | Gene filter and Poisson screen | 1 | High |
 | 3 | Pearson residuals, floor, clips, residual variance | 1 | High |
 | 4 | Corrected counts | 3 | High |
@@ -154,7 +154,7 @@ Tolerances are starting proposals. "Rel." is maximum relative error in double pr
 | Unit tests | Known parameters recovered from large simulations; Poisson data give θ that is infinite **or** very large (sampling noise often leaves it finite); underdispersed data give θ = ∞; trend with more and fewer than 100 genes; derivatives match finite differences; all-zero gene |
 | R comparison | Same genes, cells and block order. Compare the log-likelihood at both optima as well as the estimates |
 | Acceptance | Proposed: log-dispersion absolute ≤ 1e-4, log-likelihood difference ≤ 1e-6, same genes infinite apart from justified boundary cases. **To be set after measuring R's own optimiser precision** |
-| Uncertainty | Different optimiser from `nlminb`; block-dependent dispersion trend (Q5); which estimator is the reference (Q1). Then apply the corrections in methodology 5.4, with the defect decision (Q8) |
+| Uncertainty | Different optimiser from `nlminb`; block-dependent dispersion trend (Q5); which estimator is the reference (Q1). Then apply the corrections in methodology 5.4, reproducing the single-gene defect (Q8) |
 
 ### Step 9. Step-1 sampling
 

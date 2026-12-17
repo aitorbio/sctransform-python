@@ -1,6 +1,6 @@
 # Open questions: SCTransform v2 port
 
-Decisions for the project owner, then facts that remain unverified. **Status on 2026-12-17:** Q1, Q2, Q3 and Q10 decided. The others stand as recommendations; Q8 has new evidence.
+Decisions for the project owner, then facts that remain unverified. **Status on 2026-12-17:** Q1, Q2, Q3, Q8 and Q10 decided. The others stand as recommendations.
 
 ## 1. Decisions
 
@@ -68,17 +68,7 @@ Seurat passes all metadata to `vst()`, which uses an existing `log_umi` column w
 
 ### Q8. Single-gene defect
 
-See the [implementation map](implementation_map.md#8-defects-in-the-reference). It matters only when exactly one gene meets the condition, and **that happens in the default E18 run** (gene Zfp931, ENSMUSG00000078861). Comparing that run with a copy of sctransform patched in memory:
-
-| Result | Effect of the defect |
-|---|---|
-| Finite final θ | up to 0.5% |
-| Final intercept | up to 0.0014 |
-| Corrected counts | 551 values differ by 1, of 14,814,107 non-zero |
-| Variable genes | same 3,000 genes, order changes |
-| `scale.data` | up to 0.033 |
-
-The audit recommended not reproducing it. The recommendation is now to **reproduce it**, isolated and commented, because otherwise a full Python run cannot match the reference on this dataset. It can be removed when a fixed sctransform becomes the reference.
+**Decided 2026-12-17: reproduce it**, in one marked place, so that Python can match R. What it does, its effect on the mouse data and the solution are in the [implementation map](implementation_map.md#81-a-single-flagged-gene-is-missed). It can be removed when a corrected sctransform becomes the reference. It has not been reported to the authors yet.
 
 ### Q9. Orientation and layout
 

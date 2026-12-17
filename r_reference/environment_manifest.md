@@ -102,7 +102,7 @@ None of the three exceptions is on the SCTransform path.
 |---|---|---|---|---|---|---|---|
 | 3.11.18 | 2.4.6 | 1.17.1 | 2.3.3 | 0.12.19 | 3.16.0 | 9.2.0 | 0.17.7 |
 
-`pyproject.toml` is still empty. Environments that existed at the time of the audit:
+Environments that existed at the time of the audit:
 
 | Environment | Python | numpy | scipy | pandas | anndata | pytest |
 |---|---|---|---|---|---|---|
