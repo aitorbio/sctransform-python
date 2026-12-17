@@ -2,7 +2,7 @@
 
 What each statistical step does, as implemented in the pinned R source. Every formula is transcribed from code, with a paper cited where it states the same thing. Differences between paper and code are marked.
 
-**Reference:** Seurat 6.0.1, sctransform 0.4.3, glmGamPoi 1.22.0, R 4.5.3. The citation format is in the [environment manifest](../reference/environment_manifest.md).
+**Reference:** Seurat 6.0.1, sctransform 0.4.3, glmGamPoi 1.22.0, R 4.5.3. The citation format is in the [environment manifest](../r_reference/environment_manifest.md).
 
 ## Notation
 
@@ -121,7 +121,7 @@ These numbers describe one synthetic dataset. The effect after regularisation, a
 
 ### 5.4 Corrections after estimation
 
-- **Implausible θ becomes infinite.** If (*m̄*² / (*s*² − *m̄*)) / θ̂ < 0.001, then θ = ∞ (`sctransform/R/vst.R:657`–`:663`). The mean and variance come from all cells, θ̂ from the sampled cells. See the suspected defect in the [implementation map](implementation_map.md#8-suspected-defects-in-the-reference).
+- **Implausible θ becomes infinite.** If (*m̄*² / (*s*² − *m̄*)) / θ̂ < 0.001, then θ = ∞ (`sctransform/R/vst.R:657`–`:663`). The mean and variance come from all cells, θ̂ from the sampled cells. See the defect in the [implementation map](implementation_map.md#8-defects-in-the-reference).
 - **Very small θ** is raised to 1e-7 (`sctransform/R/vst.R:295`).
 
 ## 6. Regularisation
@@ -245,6 +245,8 @@ The formulas in sections 2, 3 and 6 to 11 were re-coded in a throwaway R script 
 | `scale.data` (absolute) | 8e-14 |
 
 This shows that the description of those steps is complete enough to reproduce the reference on this matrix. It is R compared with R: it does **not** validate any Python code. It does not cover the sampling rules (section 4) or the estimators (section 5), and it used R's own `bw.SJ`.
+
+**Repeated with glmGamPoi and real data (2026-12-17).** The same check was run on the four exported [reference runs](../r_reference/r/README.md), reading only the saved files and the raw counts. Genes with θ = ∞, outliers and variable genes in order were identical. Corrected counts did not differ in any of 98,574,624 values per E18 run. Other differences were at most 6.5e-13 (`scale.data`) and 1e-13 (the rest). The saved bandwidths, step-1 estimates and thresholds were inputs, so sampling and estimation are again not covered here.
 
 ## 14. Kinds of equivalence
 

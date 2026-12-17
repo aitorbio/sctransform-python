@@ -1,6 +1,6 @@
 # Output contract: SCTransform v2
 
-What the two R levels return, with names, shapes and the conditions under which each item exists. This is the target for workflow equivalence. Versions and the citation format are in the [environment manifest](../reference/environment_manifest.md).
+What the two R levels return, with names, shapes and the conditions under which each item exists. This is the target for workflow equivalence. Versions and the citation format are in the [environment manifest](../r_reference/environment_manifest.md).
 
 *G* = input genes, *G′* = modelled genes (detected in at least 5 cells), *C* = cells, *V* = variable genes. Matrices have genes in rows. *(probe)* marks behaviour also seen by running R on synthetic data.
 

@@ -1,6 +1,6 @@
 # Open questions: SCTransform v2 port
 
-Decisions for the project owner, then facts that remain unverified. **Status on 2026-12-17:** Q1 and Q3 decided; Q2 real matrix chosen, details open; Q10 licence open. The others stand as recommendations.
+Decisions for the project owner, then facts that remain unverified. **Status on 2026-12-17:** Q1, Q2, Q3 and Q10 decided. The others stand as recommendations; Q8 has new evidence.
 
 ## 1. Decisions
 
@@ -13,14 +13,14 @@ Decisions for the project owner, then facts that remain unverified. **Status on 
 | Q5 | Reproduce the block-dependent intercept? | Step 8 | Yes, with the block size documented |
 | Q6 | Reproduce R's loose bandwidth search? | Step 6 | Yes |
 | Q7 | Use a metadata column named `log_umi` instead of the counts? | Step 1 | No; make depth an explicit argument |
-| Q8 | Reproduce the suspected single-gene defect? | Step 8 | No; document it and report it upstream |
+| Q8 | Reproduce the single-gene defect? It affects the default E18 run | Steps 8 and 10 | Yes, clearly marked, and report it upstream |
 | Q9 | Which matrix orientation and output layout? | Step 11 | Cells × genes in public, AnnData style; genes × cells inside |
 | Q10 | Which Python environment and licence? | First implementation milestone | Dedicated environment; GPL-3 |
 | Q11 | Which optional paths are in scope? | Step 12 | None in the first release except, possibly, `vars.to.regress` |
 
 ### Q1. Reference estimator
 
-**Decided 2026-12-17: option A.** The library is built and described in the [environment manifest](../reference/environment_manifest.md#11-reference-library).
+**Decided 2026-12-17: option A.** The library is built and described in the [environment manifest](../r_reference/environment_manifest.md#11-reference-library).
 
 At the time of the audit, no installed R could run v2 with glmGamPoi. Without it, sctransform uses `MASS::glm.nb` with only a message, and the two give different θ values: on 500 synthetic genes, glmGamPoi set 20 to infinity and the fallback none.
 
@@ -32,7 +32,7 @@ At the time of the audit, no installed R could run v2 with glmGamPoi. Without it
 
 ### Q2. Reference data
 
-**Real matrix chosen 2026-12-17:** the 10x E18 mouse brain 5k Multiome matrix, [described here](../reference/environment_manifest.md#chosen-real-matrix). Proposed details, awaiting approval:
+**Decided 2026-12-17:** the 10x E18 mouse brain 5k Multiome matrix, [described here](../r_reference/environment_manifest.md#chosen-real-matrix), plus one small synthetic matrix. Approved details, implemented in the [export script](../r_reference/r/README.md):
 
 - use the Gene Expression rows only, with Ensembl IDs;
 - keep all 4,878 nuclei, so that extreme depths are tested too;
@@ -66,9 +66,19 @@ glmGamPoi's final intercept uses a dispersion trend over the genes in the same c
 
 Seurat passes all metadata to `vst()`, which uses an existing `log_umi` column without checking it. This looks like an accident of the interface, but it can change results for users who have such a column.
 
-### Q8. Suspected defect
+### Q8. Single-gene defect
 
-See the [implementation map](implementation_map.md#8-suspected-defects-in-the-reference). It matters only when exactly one gene meets the condition. Its effect on a full run was not tested.
+See the [implementation map](implementation_map.md#8-defects-in-the-reference). It matters only when exactly one gene meets the condition, and **that happens in the default E18 run** (gene Zfp931, ENSMUSG00000078861). Comparing that run with a copy of sctransform patched in memory:
+
+| Result | Effect of the defect |
+|---|---|
+| Finite final θ | up to 0.5% |
+| Final intercept | up to 0.0014 |
+| Corrected counts | 551 values differ by 1, of 14,814,107 non-zero |
+| Variable genes | same 3,000 genes, order changes |
+| `scale.data` | up to 0.033 |
+
+The audit recommended not reproducing it. The recommendation is now to **reproduce it**, isolated and commented, because otherwise a full Python run cannot match the reference on this dataset. It can be removed when a fixed sctransform becomes the reference.
 
 ### Q9. Orientation and layout
 
@@ -76,17 +86,19 @@ Scanpy and AnnData store cells in rows. A layout must be chosen for corrected co
 
 ### Q10. Environment and licence
 
-**Open.** The owner asked for MIT, so that everyone can use the package. That conflicts with porting from GPL-3 source: the GNU project states that a translation into another programming language counts as a modified version and [must stay under the same GPL](https://www.gnu.org/licenses/gpl-faq.html#TranslateCode).
+**Decided 2026-12-17: GPL-3**, with the official text in [LICENSE](../LICENSE), and a dedicated Python environment named `sctransform-python`.
+
+MIT was considered first, so that everyone can use the package. That conflicts with porting from GPL-3 source: the GNU project states that a translation into another programming language counts as a modified version and [must stay under the same GPL](https://www.gnu.org/licenses/gpl-faq.html#TranslateCode).
 
 | Option | Result |
 |---|---|
-| **A. GPL-3 (recommended)** | Anyone may use, modify and sell it, companies included. Distributed modified versions must stay GPL-3 with source |
+| **A. GPL-3 (chosen)** | Anyone may use, modify and sell it, companies included. Distributed modified versions must stay GPL-3 with source |
 | B. MIT with written permission | Needs agreement from the copyright holders of sctransform and glmGamPoi, including the code derived from DESeq2 |
 | C. MIT by independent rewrite | Written only from the papers by people who have not read the GPL source. Incompatible with this project's method and documents |
 
 Do not add an MIT `LICENSE` file unless B is obtained.
 
-`pyproject.toml` is empty and no environment is dedicated to the project. sctransform and glmGamPoi are GPL-3, and parts of glmGamPoi derive from DESeq2 code marked LGPL (≥ 3). A port written by following their source is likely to be a derivative work, so GPL-3 is the cautious choice. This is not legal advice.
+sctransform and glmGamPoi are GPL-3, and parts of glmGamPoi derive from DESeq2 code marked LGPL (≥ 3). A port written by following their source is likely to be a derivative work, so GPL-3 is the cautious choice. This is not legal advice.
 
 ### Q11. Optional paths
 

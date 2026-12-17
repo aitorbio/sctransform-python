@@ -5,8 +5,8 @@
 # Home-directory paths are shown as "~" so the output can be committed.
 #
 # Usage:
-#   Rscript reference/r/session_info.R          # metadata only, loads no package
-#   Rscript reference/r/session_info.R --load   # also loads Seurat + sctransform
+#   Rscript r_reference/r/session_info.R          # metadata only, loads no package
+#   Rscript r_reference/r/session_info.R --load   # also loads Seurat + sctransform
 #                                               # so sessionInfo() lists their imports
 #
 # To keep a copy, redirect to a new, versioned file; do not overwrite an

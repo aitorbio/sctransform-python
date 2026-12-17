@@ -227,4 +227,8 @@ __marimo__/
 .DS_Store
 
 # Data
-data/
+/data/
+
+# Too large for GitHub (89 MB, and about 123 MB per run)
+tests/data/filtered_mouse_matrix.h5
+tests/reference/e18_mouse_brain/*/matrices.h5

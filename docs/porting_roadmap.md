@@ -16,8 +16,8 @@ Formulas are in [methodology.md](methodology.md), source locations in the [imple
 | Prerequisite | Why | Status |
 |---|---|---|
 | An R environment with Seurat, sctransform **and** glmGamPoi | The recommended estimator needs all three | **Done** 2026-12-17 (Q1) |
-| A reference dataset and a script that exports intermediate values | No approved reference output exists | Matrix chosen; export settings need approval (Q2) |
-| A Python environment and `pyproject.toml` | Both are missing | Needs approval; licence open (Q10) |
+| Reference data and a script that exports intermediate values | Every comparison needs them | **Done** 2026-12-17 (Q2): [guide](../r_reference/r/README.md) |
+| A Python environment and `pyproject.toml` | Development and installation | Environment **done**, GPL-3 chosen (Q10); `pyproject.toml` still empty |
 
 Steps 1 to 6 can be written and unit-tested with hand-computed values before the reference outputs exist. They cannot be called R-validated until compared.
 

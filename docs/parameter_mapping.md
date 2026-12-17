@@ -1,6 +1,6 @@
 # Parameter mapping: `Seurat::SCTransform()` to `sctransform::vst()`
 
-What each argument does, at which level it acts, and the value actually used in a default v2 call. Versions and the citation format are in the [environment manifest](../reference/environment_manifest.md).
+What each argument does, at which level it acts, and the value actually used in a default v2 call. Versions and the citation format are in the [environment manifest](../r_reference/environment_manifest.md).
 
 **How to read the "Status" column**
 

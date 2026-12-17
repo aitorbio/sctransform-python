@@ -2,7 +2,7 @@
 
 Which function does what, in execution order, from `Seurat::SCTransform()` down to compiled code. The formulas are in [methodology.md](methodology.md), the arguments in [parameter_mapping.md](parameter_mapping.md), and the outputs in [output_contract.md](output_contract.md).
 
-**Reference:** Seurat 6.0.1, SeuratObject 5.4.0, sctransform 0.4.3, glmGamPoi 1.22.0, R 4.5.3. Provenance and the `package/path:line` citation format are in the [environment manifest](../reference/environment_manifest.md).
+**Reference:** Seurat 6.0.1, SeuratObject 5.4.0, sctransform 0.4.3, glmGamPoi 1.22.0, R 4.5.3. Provenance and the `package/path:line` citation format are in the [environment manifest](../r_reference/environment_manifest.md).
 
 **Evidence labels.** Statements are read from source unless marked *(probe)*, which means the behaviour was also seen by running R on a synthetic matrix (1,200 genes × 800 cells, seed 42, with the native fallback estimator). Probes show behaviour; they are not validation results.
 
@@ -206,9 +206,9 @@ The code is the reference in every case.
 | Paper (2022): corrected counts are rounded **down** | Rounded to the **nearest** integer, halves to even |
 | Paper (2022): genes with mean < 0.001 are removed before regularisation | Done, but after per-gene estimation, so such genes can still be sampled |
 
-## 8. Suspected defects in the reference
+## 8. Defects in the reference
 
-**A single flagged gene can be missed.** In `get_model_pars` (`sctransform/R/vst.R:663`), the rows to change are selected without `drop = FALSE`. When exactly one gene qualifies, R returns a vector with no row names, and its θ is **not** set to infinity. The R mechanism was confirmed *(probe)*; the effect on a full run was not tested. See [Q8](open_questions.md).
+**A single flagged gene can be missed.** In `get_model_pars` (`sctransform/R/vst.R:663`), the rows to change are selected without `drop = FALSE`. When exactly one gene qualifies, R returns a vector with no row names, and its θ is **not** set to infinity. Confirmed on synthetic data *(probe)* and in the default run on the E18 matrix, where the effect is small. See [Q8](open_questions.md#q8-single-gene-defect).
 
 The same pattern occurs in `reg_model_pars`, but there the result is used only in a message.
 

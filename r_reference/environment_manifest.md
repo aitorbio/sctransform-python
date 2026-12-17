@@ -1,6 +1,6 @@
 # Reference environment manifest: SCTransform v2
 
-Milestone 2.1, recorded 2026-12-17. Regenerate the version tables with `Rscript reference/r/session_info.R` (add `--load` for a full `sessionInfo()`).
+Milestone 2.1, recorded 2026-12-17. Regenerate the version tables with `Rscript r_reference/r/session_info.R` (add `--load` for a full `sessionInfo()`).
 
 ## 1. Status
 
@@ -96,7 +96,13 @@ None of the three exceptions is on the SCTransform path.
 
 ## 5. Python
 
-No environment is dedicated to this project, and `pyproject.toml` is an empty file.
+**Project environment, created 2026-12-17:** `sctransform-python`, with every package from conda-forge.
+
+| Python | numpy | scipy | pandas | anndata | h5py | pytest | ruff |
+|---|---|---|---|---|---|---|---|
+| 3.11.18 | 2.4.6 | 1.17.1 | 2.3.3 | 0.12.19 | 3.16.0 | 9.2.0 | 0.17.7 |
+
+`pyproject.toml` is still empty. Environments that existed at the time of the audit:
 
 | Environment | Python | numpy | scipy | pandas | anndata | pytest |
 |---|---|---|---|---|---|---|
@@ -109,8 +115,9 @@ No environment is dedicated to this project, and `pyproject.toml` is an empty fi
 
 | Item | Status |
 |---|---|
-| Reference outputs in this repository | None |
-| Chosen real matrix | `filtered_mouse_matrix.h5`, described below |
+| Reference outputs in this repository | `tests/reference/`, two datasets with two runs each, made by [02_export_reference.R](r/02_export_reference.R) |
+| Synthetic matrix | `tests/data/synthetic_counts.h5`, made by [01_make_synthetic_counts.R](r/01_make_synthetic_counts.R) |
+| Chosen real matrix | `tests/data/filtered_mouse_matrix.h5` (not in Git), described below |
 | Raw UMI count matrices on this machine | Available outside the repository: mouse single-nucleus series GEO GSE240803 (six samples) and a 10x Genomics E18 mouse brain matrix. Located, not modified |
 | Seurat objects (`.rds`) on this machine | Candidate files exist outside the repository. Not opened, so their class and versions are `unverified` |
 | Earlier SCTransform v2 output for 24,029 genes × 6,904 nuclei | Exists outside the repository, made with Seurat 6.0.1 and sctransform 0.4.3. It used the **native fallback**, lacks the full model object, and is not an approved reference |
@@ -130,7 +137,7 @@ No environment is dedicated to this project, and `pyproject.toml` is an empty fi
 
 ## 7. Repository state
 
-As recorded at the start of the audit.
+As recorded at the start of the audit. Since then, `reference/` has been renamed `r_reference/`, and R results go to `tests/reference/`.
 
 
 - Branch `main`, one commit (`207c1da`), clean before this milestone.
