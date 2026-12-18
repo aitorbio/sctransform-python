@@ -1,0 +1,21 @@
+# Python environment for developing and testing the port.
+#
+#   Create:    conda env create -f environment.yml
+#   Activate:  conda activate sctransform-python
+#
+# R is not included on purpose: the R reference has its own frozen library
+# (r_reference/environment_manifest.md, section 1.1).
+name: sctransform-python
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - numpy      # arrays
+  - scipy      # sparse matrices, optimisation
+  - pandas     # tables
+  - anndata    # cells x genes container used by Scanpy
+  - h5py       # reads the HDF5 reference files
+  - pytest     # tests
+  - ruff       # code style
+  - pip
